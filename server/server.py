@@ -1,6 +1,6 @@
 """FastMCP bridge for the duet skill.
 
-Exposes four tools used by the Claude-side orchestrator to drive a GPT-6 Astra
+Exposes four tools used by the Claude-side orchestrator to drive a GPT-6.3 Astra
 conversation that can itself request Claude Code slash commands. The bridge
 implements the suspend-on-tool-call pattern: when GPT emits a function_call,
 the bridge persists session state and returns `{status: "tool_request"}` to the
@@ -10,7 +10,7 @@ and resumes via duet_gpt_resume_turn.
 GPT calls go through the OpenAI Responses API (/v1/responses) statelessly:
 `store=False`, the full item history replayed each call, and reasoning items
 (with encrypted_content) preserved in the session history. Responses is also
-the only surface on which gpt-6-astra supports tool calling at all, and the
+the only surface on which gpt-6.3-astra supports tool calling at all, and the
 only one that accepts reasoning effort "max"; note that Astra has no "none"
 effort, so the reasoning-off workaround used for the old chat.completions path
 is not available here (nor needed — Responses takes tools + reasoning together).
@@ -49,7 +49,7 @@ import duet_run as duet_run_mod  # noqa: E402  (aliased: the MCP tool below is n
 
 load_dotenv()
 
-MODEL = os.environ.get("OPENAI_PARTNER_MODEL", "gpt-6-astra")
+MODEL = os.environ.get("OPENAI_PARTNER_MODEL", "gpt-6.3-astra")
 STATE_DIR = os.environ.get("DUET_STATE_DIR", str(Path.home() / ".claude" / "duet"))
 TRANSPORT = os.environ.get("DUET_TRANSPORT", "stdio")
 PORT = int(os.environ.get("PORT", "8080"))
@@ -88,7 +88,7 @@ DUET_MAX_TOTAL_DOC_CHARS = int(os.environ.get("DUET_MAX_TOTAL_DOC_CHARS", "12000
 # orchestrator-side with no limit; only the text handed back to GPT is bounded.
 DUET_MAX_TOOL_RESULT_CHARS = int(os.environ.get("DUET_MAX_TOOL_RESULT_CHARS", "60000"))
 # Reasoning effort for GPT calls. The Responses API supports tools + reasoning
-# together, so reasoning is ON by default. gpt-6-astra accepts low/medium/high/xhigh
+# together, so reasoning is ON by default. gpt-6.3-astra accepts low/medium/high/xhigh
 # and (Responses only) max; it has NO "none", so effort cannot be switched off on
 # this model — set empty to omit the param and take the model default instead.
 # Raising this raises tokens per call, which is what tips a low usage tier into 429s.
@@ -663,7 +663,7 @@ def _probe_model() -> Dict[str, Any]:
     A models.retrieve costs no tokens, so it is the cheapest way to separate the
     three failures that all present as "duet stopped working": the key is billing
     blocked, the key's org/project has no access to the model yet (a staged rollout
-    like gpt-6-astra answers 404/403 `model_not_found`), or nothing is wrong with
+    like gpt-6.3-astra answers 404/403 `model_not_found`), or nothing is wrong with
     the account and the calls are simply being throttled.
     """
     try:
@@ -775,7 +775,7 @@ if mcp is not None:
     ) -> Dict[str, Any]:
         """Run the FULL two-model consensus loop server-side and return the final artifact.
 
-        One call does the whole thing: Claude Fable 5 drafts, GPT-6 Astra critiques and
+        One call does the whole thing: Claude Fable 5.2 drafts, GPT-6.3 Astra critiques and
         scores, Opus revises, repeating until both models accept the same candidate
         (rubric.acceptance_check) or the iteration cap is hit, then an independent
         verifier (fresh context) signs off. Designed so any surface that can reach this

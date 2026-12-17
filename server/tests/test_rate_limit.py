@@ -57,7 +57,7 @@ class _FakeAPIError(Exception):
 def _rate_limited(retry_after: str | None = None) -> _FakeAPIError:
     headers = {"retry-after": retry_after} if retry_after else None
     return _FakeAPIError(429, "rate_limit_exceeded",
-                         "Rate limit reached for gpt-6-astra in organization org-x on "
+                         "Rate limit reached for gpt-6.3-astra in organization org-x on "
                          "tokens per min (TPM): Limit 30000, Used 29500.", headers)
 
 
@@ -288,7 +288,7 @@ class HealthProbe(unittest.TestCase):
     def test_probe_reports_no_access_to_a_staged_rollout_model(self) -> None:
         probe = self._probe_raising(
             _FakeAPIError(404, "model_not_found",
-                          "The model `gpt-6-astra` does not exist or you do not have "
+                          "The model `gpt-6.3-astra` does not exist or you do not have "
                           "access to it."))
         self.assertTrue(probe["diagnosis"].startswith("access:"))
         self.assertEqual(probe["openai"]["status"], 404)

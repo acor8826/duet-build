@@ -1,7 +1,7 @@
-# duet — Fable 5 ↔ GPT-6 Astra consensus collaboration
+# duet — Fable 5.2 ↔ GPT-6.3 Astra consensus collaboration
 
 `duet` is a Claude Code skill plus a Python FastMCP server that drives two-model
-consensus on a deliverable. Claude Fable 5 and OpenAI GPT-6 Astra take turns
+consensus on a deliverable. Claude Fable 5.2 and OpenAI GPT-6.3 Astra take turns
 drafting, critiquing, scoring, and counter-drafting against a shared rubric
 until **both** score the same candidate ≥ 95/100 with **zero** open critique
 items. An independent verifier subagent then signs off, and the user accepts
@@ -25,14 +25,14 @@ at gate G3.
 flowchart TB
     user["User: /duet &lt;task&gt;"] -->|enqueue| prd[("duet-prd.json")]
     prd -->|pop| outer["outer-loop.ps1"]
-    outer -->|claude -p /duet:run| skill["duet skill (Fable 5)"]
+    outer -->|claude -p /duet:run| skill["duet skill (Fable 5.2)"]
     skill -->|state machine| sm{{"inner_loop.py"}}
     sm -->|G1 ok| draft["DRAFTING"]
     draft --> roster["ROSTER_PROPOSAL"]
     roster -->|G2 wait| user2["User approves roster"]
     user2 -->|approved| iter["ITERATE (1..cap)"]
     iter -->|tool req| bridge["FastMCP duet-bridge"]
-    bridge -->|responses API| gpt["GPT-6 Astra"]
+    bridge -->|responses API| gpt["GPT-6.3 Astra"]
     gpt -->|tool_call| bridge
     bridge -->|suspend| skill
     skill -->|Task /austlii-...| sub["Claude subagent"]
@@ -228,7 +228,7 @@ Custom connectors require a Pro / Team / Enterprise account.
 Expected JSON (roughly):
 
 ```json
-{"model": "gpt-6-astra", "transport": "http", "state_dir": "/tmp/duet-state", "ok": true}
+{"model": "gpt-6.3-astra", "transport": "http", "state_dir": "/tmp/duet-state", "ok": true}
 ```
 
 That confirms TLS, ingress, bearer middleware, FastMCP routing, and tool
@@ -277,14 +277,14 @@ connector — no need to remove and re-add).
 |-----------------------------|----------------------------------------------|----------------------------------------------------------|
 | `OPENAI_API_KEY`            | (none, required)                             | OpenAI auth — read at bridge boot.                       |
 | `DUET_MCP_BEARER`           | (none; required when `DUET_TRANSPORT=http`)  | Static bearer token gating the public Cloud Run endpoint. |
-| `OPENAI_PARTNER_MODEL`      | `gpt-6-astra`                                | Model id passed to the Responses API. Tool calling and reasoning effort `max` are Responses-only on this model. |
+| `OPENAI_PARTNER_MODEL`      | `gpt-6.3-astra`                                | Model id passed to the Responses API. Tool calling and reasoning effort `max` are Responses-only on this model. |
 | `DUET_ITERATION_CAP`        | `8`                                          | Max inner-loop iterations before ESCALATED.              |
 | `DUET_CONFIDENCE_THRESHOLD` | `95`                                         | Min score (both models) required to converge.            |
 | `DUET_MAX_DOC_CHARS`        | `100000`                                     | Per-document content cap (push + pull); longer text is truncated and marked. |
 | `DUET_MAX_DOC_REQUESTS`     | `4`                                          | Max `request_document` pulls GPT may make per turn before the bridge forces a final. |
 | `DUET_MAX_TOOL_RESULT_CHARS` | `60000`                                     | Cap on one orchestrator-provided tool result (skill output / fetched doc) so the resume call stays inside the client window. JSON-aware truncation with a marker. |
 | `DUET_STATE_GCS_BUCKET`     | (unset; deploy sets `<project>-duet-state`)  | Durable session tier: suspended GPT turns survive instance recycling during long orchestrator-side research pauses. |
-| `DUET_GPT_REASONING_EFFORT` | `medium`                                     | GPT reasoning effort — `low`/`medium`/`high`/`xhigh`/`max` on `gpt-6-astra` (it has no `none`). The Responses API supports tools + reasoning together, so reasoning is on by default. Empty = model default. Raising it raises tokens per call, which is what tips a low usage tier into 429s. |
+| `DUET_GPT_REASONING_EFFORT` | `medium`                                     | GPT reasoning effort — `low`/`medium`/`high`/`xhigh`/`max` on `gpt-6.3-astra` (it has no `none`). The Responses API supports tools + reasoning together, so reasoning is on by default. Empty = model default. Raising it raises tokens per call, which is what tips a low usage tier into 429s. |
 | `DUET_RATE_LIMIT_RETRIES`   | `2`                                          | Budgeted retries for a **transient** 429 (per-minute tier throttle). A billing stop is never retried. |
 | `DUET_RATE_LIMIT_BACKOFF`   | `5`                                          | Seconds before the first throttle retry, doubled each retry, capped at 30s. The vendor's `Retry-After` wins when it sends one. |
 | `DUET_CALL_BUDGET`          | `165`                                        | Whole-tool-call wall-clock budget (< the ~180s client cap). A throttle retry is skipped rather than allowed to push past it. |
@@ -420,7 +420,7 @@ bridge's key belongs to** — credit on another org, project or vendor does not 
 key, and a project-level spend cap raises the same error with credit still on the balance.
 When the throttle is what keeps firing, cut tokens per call rather than topping up: prefer
 PULL over PUSH (below), condense the candidate, or lower `DUET_GPT_REASONING_EFFORT`. A new
-model on a low usage tier is the common trigger — `gpt-6-astra` has no free tier and its
+model on a low usage tier is the common trigger — `gpt-6.3-astra` has no free tier and its
 limits are tier-scoped.
 
 **Guidance for large/many documents:** prefer **PULL** (`available_documents` +

@@ -1,6 +1,6 @@
 ---
 name: duet
-description: Two-model consensus collaboration between Claude Fable 5 and OpenAI GPT-6 Astra. Use when the user wants stronger-than-single-model assurance on a deliverable — phrases like "/duet", "run duet", "consensus loop", "iterate with GPT", "have GPT critique this", "second-opinion this", "two-model review", or "get GPT to score this against the rubric". Works on every Claude surface (web, desktop, mobile chat, cowork) via the duet-bridge connector: YOU (the assistant) play the Opus side and call the GPT bridge for the cross-vendor critique, so no extra API credits are needed beyond your own session.
+description: Two-model consensus collaboration between Claude Fable 5.2 and OpenAI GPT-6.3 Astra. Use when the user wants stronger-than-single-model assurance on a deliverable — phrases like "/duet", "run duet", "consensus loop", "iterate with GPT", "have GPT critique this", "second-opinion this", "two-model review", or "get GPT to score this against the rubric". Works on every Claude surface (web, desktop, mobile chat, cowork) via the duet-bridge connector: YOU (the assistant) play the Opus side and call the GPT bridge for the cross-vendor critique, so no extra API credits are needed beyond your own session.
 metadata:
   version: 2.3.0
   portable: true
@@ -8,8 +8,8 @@ metadata:
 
 # duet — portable two-model consensus
 
-This skill gets a deliverable to two-model consensus quality: **Claude Fable 5**
-(you, the assistant running this skill) and **OpenAI GPT-6 Astra** (reached through the
+This skill gets a deliverable to two-model consensus quality: **Claude Fable 5.2**
+(you, the assistant running this skill) and **OpenAI GPT-6.3 Astra** (reached through the
 duet-bridge connector) draft, critique, score, and counter-draft against a shared
 rubric until both accept the same candidate, after which an independent verifier
 signs off.
